@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JNTUK R23 GPA Calculator — SGPA & CGPA</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #eef2ff;
+      --success: #059669;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Top Nav */
+    .navbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+    .brand svg { width: 22px; height: 22px; }
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: #f1f5f9; color: var(--text); }
+    .nav-btn.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+    .nav-btn svg { width: 16px; height: 16px; }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .save-badge {
+      font-size: 12px;
+      color: var(--success);
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: opacity 0.25s ease;
+    }
+    .mode-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mode-pill:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Container */
+    .container {
+      max-width: 1040px;
+      margin: 28px auto 60px;
+      padding: 0 20px;
+    }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Header row */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .page-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .page-subtitle { font-size: 14px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-danger { color: var(--danger); border-color: #fecaca; background: #fff; }
+    .btn-danger:hover { background: var(--danger-light); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Semester Tabs Card */
+    .sem-tabs-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .sem-tab {
+      min-width: 104px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text);
+    }
+    .sem-tab:hover { background: #f1f5f9; }
+    .sem-tab.active { background: var(--primary); color: #fff; }
+    .sem-tab .sem-name { font-weight: 700; font-size: 14px; display: block; }
+    .sem-tab .sem-sgpa { font-size: 12px; opacity: 0.85; display: block; margin-top: 2px; }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .card-title-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 18px; font-weight: 700; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .pill-danger {
+      background: var(--danger);
+      color: #fff;
+      min-width: 24px;
+      height: 24px;
+      justify-content: center;
+      padding: 0 7px;
+    }
+
+    /* Subject Rows (View 1) */
+    .subject-list { divide-y: 1px solid var(--border); }
+    .subject-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+    .subject-row:last-child { border-bottom: none; }
+    .subject-row:hover { background: #fafbff; }
+    .subject-info .sub-name { font-weight: 600; font-size: 15px; }
+    .subject-info .sub-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .subject-right { display: flex; align-items: center; gap: 12px; }
+    .grade-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      background: #f8fafc;
+      color: var(--text);
+    }
+    .grade-circle.grade-F { border-color: #fca5a5; background: #fef2f2; color: #dc2626; }
+    .grade-circle.grade-S, .grade-circle.grade-A { border-color: #a7f3d0; background: #ecfdf5; color: #059669; }
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover { background: #f1f5f9; color: var(--text); }
+
+    /* Accordion (View 2 - SGPA) */
+    .accordion-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .accordion-header {
+      width: 100%;
+      border: none;
+      background: var(--card);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      gap: 12px;
+    }
+    .accordion-header:hover { background: #f8fafc; }
+    .acc-stats { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+    .accordion-body { display: none; border-top: 1px solid var(--border); padding: 12px 22px 20px; }
+    .accordion-item.open .accordion-body { display: block; }
+    .accordion-item.open .chevron { transform: rotate(180deg); }
+    .chevron { transition: transform 0.2s ease; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      text-align: left;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    td { padding: 12px 8px; border-bottom: 1px solid #f1f5f9; }
+    tr:last-child td { border-bottom: none; }
+    .text-center { text-align: center; }
+    .acc-footer { display: flex; justify-content: flex-end; margin-top: 14px; }
+
+    /* CGPA Overview (View 3) */
+    .rings-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 64px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .ring-box { display: flex; flex-direction: column; align-items: center; }
+    .ring-wrap { position: relative; width: 156px; height: 156px; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-value { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+    .ring-sub { font-size: 12px; color: var(--muted); }
+    .ring-label { margin-top: 12px; font-weight: 600; font-size: 14px; color: var(--text); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 680px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .stat-value { font-size: 26px; font-weight: 800; margin-top: 10px; }
+    .stat-value.indigo { color: var(--primary); }
+    .stat-value.red { color: var(--danger); }
+
+    .cmm-row { display: flex; justify-content: center; margin-bottom: 22px; }
+
+    .overview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .overview-row:last-child { border-bottom: none; }
+    .overview-right { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+    }
+    .modal-lg { max-width: 720px; }
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-size: 17px; font-weight: 700; }
+    .modal-body { padding: 20px 22px; max-height: 70vh; overflow-y: auto; }
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
+    .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .entry-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .entry-card:hover { border-color: var(--primary); background: var(--primary-light); }
+    .entry-card h3 { font-size: 16px; margin-bottom: 6px; }
+    .entry-card p { font-size: 12px; color: var(--muted); }
+
+    .upload-dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      margin-bottom: 16px;
+    }
+    .upload-dropzone:hover { border-color: var(--primary); background: var(--primary-light); }
+
+    @media print {
+      .navbar, .header-actions, .sem-tabs-bar, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card, .accordion-item { box-shadow: none; border: 1px solid #ccc; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+        GPA Calculator
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-view="calculator">Calculator</button>
+        <button class="nav-btn" data-view="sgpa">SGPA</button>
+        <button class="nav-btn" data-view="cgpa">CGPA</button>
+      </nav>
+
+      <div class="nav-right">
+        <span id="saveStatus" class="save-badge">Auto-saved</span>
+        <button id="switchModeBtn" class="mode-pill" title="Switch Regular / Lateral Entry">Lateral (2-1 to 4-2)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- VIEW 1: Calculator -->
+    <section id="view-calculator" class="view active">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">SGPA Calculator</h1>
+          <p class="page-subtitle" id="calcSubtitle">CGPA: 0.00 | —</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn" id="uploadResultsBtn">Upload Result Image</button>
+          <button class="btn btn-primary" id="addSemBtn">+ Add Semester</button>
+        </div>
+      </div>
+
+      <div class="sem-tabs-bar" id="semTabsBar"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h2 class="card-title" id="activeSemTitle">2-1 Semester</h2>
+            <span class="pill" id="activeSemSgpaPill">SGPA: 0.00</span>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-sm" id="addSubjectBtn">+ Subject</button>
+            <button class="btn btn-sm btn-danger" id="deleteSemBtn">Delete Semester</button>
+          </div>
+        </div>
+        <div class="subject-list" id="subjectList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: SGPA -->
+    <section id="view-sgpa" class="view">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Semester-wise SGPA</h1>
+          <p class="page-subtitle">JNTUK R23 Regulation • Formula: Percentage = (SGPA − 0.5) × 10</p>
+        </div>
+      </div>
+      <div id="sgpaAccordionContainer"></div>
+    </section>
+
+    <!-- VIEW 3: CGPA -->
+    <section id="view-cgpa" class="view">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">CGPA Overview</h1>
+          <p class="page-subtitle" id="cgpaModeSubtitle">JNTUK R23 Regulation</p>
+        </div>
+      </div>
+
+      <div class="rings-card">
+        <div class="ring-box">
+          <div class="ring-wrap">
+            <svg width="156" height="156" viewBox="0 0 156 156">
+              <circle cx="78" cy="78" r="66" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+              <circle id="cgpaRing" cx="78" cy="78" r="66" fill="none" stroke="#4f46e5" stroke-width="12" stroke-linecap="round" stroke-dasharray="414.69" stroke-dashoffset="414.69"/>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-value" id="cgpaRingVal">0.00</span>
+              <span class="ring-sub">out of 10</span>
+            </div>
+          </div>
+          <span class="ring-label">CGPA</span>
+        </div>
+
+        <div class="ring-box">
+          <div class="ring-wrap">
+            <svg width="156" height="156" viewBox="0 0 156 156">
+              <circle cx="78" cy="78" r="66" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+              <circle id="pctRing" cx="78" cy="78" r="66" fill="none" stroke="#059669" stroke-width="12" stroke-linecap="round" stroke-dasharray="414.69" stroke-dashoffset="414.69"/>
+            </svg>
+            <div class="ring-center">
+              <span class="ring-value" id="pctRingVal">0.00</span>
+              <span class="ring-sub">out of 100</span>
+            </div>
+          </div>
+          <span class="ring-label">Percentage</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Credits</div>
+          <div class="stat-value indigo" id="totalCreditsVal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Backlogs</div>
+          <div class="stat-value red" id="totalBacklogsVal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Class Awarded</div>
+          <div class="stat-value" id="classAwardedVal" style="font-size:20px;">—</div>
+        </div>
+      </div>
+
+      <div class="cmm-row no-print">
+        <button class="btn" id="downloadCmmBtn">Download / Print CMM</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Semester Overview</h2>
+        </div>
+        <div id="semesterOverviewList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Regular vs Lateral Entry -->
+  <div class="modal-backdrop" id="entryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Select Admission Type (JNTUK R23)</h3>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">
+          Choose your entry type to load the correct semester range and credit calculations.
+        </p>
+        <div class="entry-grid">
+          <div class="entry-card" data-entry="regular">
+            <h3>Regular</h3>
+            <p>Starts from <strong>1-1</strong> to <strong>4-2</strong></p>
+          </div>
+          <div class="entry-card" data-entry="lateral">
+            <h3>Lateral Entry</h3>
+            <p>Starts from <strong>2-1</strong> to <strong>4-2</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Subject -->
+  <div class="modal-backdrop" id="subjectModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="subjectModalTitle">Add Subject</h3>
+        <button class="icon-btn" onclick="closeModal('subjectModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Subject Name</label>
+          <input type="text" id="subNameInput" class="form-control" placeholder="e.g., Engineering Mathematics" />
+        </div>
+        <div class="form-group">
+          <label>Credits</label>
+          <input type="number" step="0.5" min="0" max="10" id="subCreditsInput" class="form-control" value="3.0" />
+        </div>
+        <div class="form-group">
+          <label>Grade (JNTUK R23)</label>
+          <select id="subGradeInput" class="form-control">
+            <option value="S">S — 10 Points (Superior)</option>
+            <option value="A">A — 9 Points (Excellent)</option>
+            <option value="B">B — 8 Points (Very Good)</option>
+            <option value="C">C — 7 Points (Good)</option>
+            <option value="D">D — 6 Points (Fair)</option>
+            <option value="E">E — 5 Points (Satisfactory)</option>
+            <option value="F">F — 0 Points (Fail / Backlog)</option>
+            <option value="AB">AB — 0 Points (Absent / Backlog)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="deleteSubjectBtn" style="margin-right:auto; display:none;">Delete</button>
+        <button class="btn" onclick="closeModal('subjectModal')">Cancel</button>
+        <button class="btn btn-primary" id="saveSubjectBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Semester -->
+  <div class="modal-backdrop" id="addSemModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Add Semester</h3>
+        <button class="icon-btn" onclick="closeModal('addSemModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Select Semester</label>
+          <select id="newSemSelect" class="form-control"></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('addSemModal')">Cancel</button>
+        <button class="btn btn-primary" id="confirmAddSemBtn">Add Semester</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Upload Result Image -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Upload Result Image (Auto-Fill)</h3>
+        <button class="icon-btn" onclick="closeModal('uploadModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="upload-dropzone" id="dropzone" onclick="document.getElementById('imageFileInput').click()">
+          <p style="font-weight:600; margin-bottom:4px;">Click to select a JNTUK R23 result screenshot</p>
+          <p style="font-size:12px; color:var(--muted);">Supports PNG, JPG, WEBP. Auto-fill preview parses subject rows locally or via API if configured.</p>
+          <input type="file" id="imageFileInput" accept="image/*" style="display:none;" />
+        </div>
+        <div id="uploadPreviewWrap" style="display:none; text-align:center; margin-bottom:14px;">
+          <img id="uploadPreviewImg" style="max-height:220px; border-radius:10px; border:1px solid var(--border);" />
+        </div>
+        <div id="parsedHint" style="font-size:13px; color:var(--muted);">
+          Tip: After uploading, you can also quickly add or edit any subjects in the active semester below.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('uploadModal')">Close</button>
+        <button class="btn btn-primary" id="applySampleParseBtn" style="display:none;">Import to Current Semester</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GRADE_POINTS = { S: 10, A: 9, B: 8, C: 7, D: 6, E: 5, F: 0, AB: 0 };
+    const REGULAR_SEMS = ["1-1", "1-2", "2-1", "2-2", "3-1", "3-2", "4-1", "4-2"];
+    const LATERAL_SEMS = ["2-1", "2-2", "3-1", "3-2", "4-1", "4-2"];
+    const STORAGE_KEY = "jntuk_r23_gpa_state_v2";
+
+    const DEFAULT_STATE = {
+      entryType: null,
+      activeSem: null,
+      semesters: {}
+    };
+
+    let state = loadState();
+    let editingSubjectIndex = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const badge = document.getElementById("saveStatus");
+        if (badge) {
+          badge.textContent = "Saved automatically";
+          badge.style.opacity = "1";
+        }
+      } catch (e) {}
+    }
+
+    // Automatic save on exit / visibility change / tab close
+    window.addEventListener("beforeunload", saveState);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") saveState();
+    });
+
+    function getAllowedSems() {
+      return state.entryType === "regular" ? REGULAR_SEMS : LATERAL_SEMS;
+    }
+
+    function calcSemester(subjects) {
+      let totalCredits = 0;
+      let totalPoints = 0;
+      let backlogs = 0;
+      for (const s of subjects) {
+        const c = Number(s.credits) || 0;
+        const pts = GRADE_POINTS[s.grade] ?? 0;
+        totalCredits += c;
+        totalPoints += c * pts;
+        if (s.grade === "F" || s.grade === "AB") backlogs++;
+      }
+      const sgpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
+      const pct = Math.max(0, (sgpa - 0.5) * 10);
+      return { totalCredits, totalPoints, sgpa, pct, backlogs };
+    }
+
+    function calcOverall() {
+      const allowed = getAllowedSems();
+      let totalCredits = 0;
+      let totalPoints = 0;
+      let totalBacklogs = 0;
+      const semKeys = Object.keys(state.semesters)
+        .filter(k => allowed.includes(k))
+        .sort((a, b) => allowed.indexOf(a) - allowed.indexOf(b));
+
+      for (const k of semKeys) {
+        const res = calcSemester(state.semesters[k]);
+        totalCredits += res.totalCredits;
+        totalPoints += res.totalPoints;
+        totalBacklogs += res.backlogs;
+      }
+      const cgpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
+      const pct = Math.max(0, (cgpa - 0.5) * 10);
+      let cls = "Pass";
+      if (totalBacklogs > 0 && cgpa >= 6.5) cls = "First Class";
+      else if (cgpa >= 7.5 && totalBacklogs === 0) cls = "First Class with Distinction";
+      else if (cgpa >= 6.5) cls = "First Class";
+      else if (cgpa >= 5.5) cls = "Second Class";
+      return { semKeys, totalCredits, cgpa, pct, totalBacklogs, cls };
+    }
+
+    function renderAll() {
+      const overall = calcOverall();
+      const modeLabel = state.entryType === "regular" ? "Regular (1-1 to 4-2)" : "Lateral (2-1 to 4-2)";
+      document.getElementById("switchModeBtn").textContent = modeLabel;
+      document.getElementById("cgpaModeSubtitle").textContent = `JNTUK R23 Regulation • ${modeLabel}`;
+      document.getElementById("calcSubtitle").textContent = `CGPA: ${overall.cgpa.toFixed(2)} | ${overall.cls}`;
+
+      if (!overall.semKeys.includes(state.activeSem) && overall.semKeys.length > 0) {
+        state.activeSem = overall.semKeys[0];
+      }
+
+      // Render Sem Tabs
+      const tabsBar = document.getElementById("semTabsBar");
+      tabsBar.innerHTML = overall.semKeys.map(sem => {
+        const r = calcSemester(state.semesters[sem]);
+        const active = sem === state.activeSem ? "active" : "";
+        return `<button class="sem-tab ${active}" onclick="selectSem('${sem}')">
+          <span class="sem-name">${sem} Sem</span>
+          <span class="sem-sgpa">SGPA: ${r.sgpa.toFixed(2)}</span>
+        </button>`;
+      }).join("");
+
+      // Active Sem Subjects
+      const activeSubjects = state.semesters[state.activeSem] || [];
+      const activeRes = calcSemester(activeSubjects);
+      document.getElementById("activeSemTitle").textContent = state.activeSem ? `${state.activeSem} Semester` : "No Semester";
+      document.getElementById("activeSemSgpaPill").textContent = `SGPA: ${activeRes.sgpa.toFixed(2)}`;
+
+      const listEl = document.getElementById("subjectList");
+      if (activeSubjects.length === 0) {
+        listEl.innerHTML = `<div style="padding:28px; text-align:center; color:var(--muted);">No subjects added yet. Click <strong>+ Subject</strong> to begin.</div>`;
+      } else {
+        listEl.innerHTML = activeSubjects.map((s, idx) => `
+          <div class="subject-row">
+            <div class="subject-info">
+              <div class="sub-name">${escapeHtml(s.name)}</div>
+              <div class="sub-meta">Credits: ${Number(s.credits).toFixed(1)} | Grade: ${s.grade}</div>
+            </div>
+            <div class="subject-right">
+              <span class="grade-circle grade-${s.grade}">${s.grade}</span>
+              <button class="icon-btn" title="Edit subject" onclick="openEditSubject(${idx})">&#9998;</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      // Render SGPA Accordions
+      const accEl = document.getElementById("sgpaAccordionContainer");
+      accEl.innerHTML = overall.semKeys.map((sem, i) => {
+        const subs = state.semesters[sem];
+        const r = calcSemester(subs);
+        const rows = subs.map(s => `
+          <tr>
+            <td>${escapeHtml(s.name)}</td>
+            <td class="text-center">${Number(s.credits).toFixed(1)}</td>
+            <td class="text-center"><span class="grade-circle grade-${s.grade}" style="width:28px;height:28px;font-size:12px;">${s.grade}</span></td>
+            <td class="text-center">${GRADE_POINTS[s.grade] ?? 0}</td>
+          </tr>
+        `).join("");
+        return `
+          <div class="accordion-item ${i < 2 ? "open" : ""}" id="acc-${sem}">
+            <button class="accordion-header" onclick="toggleAccordion('acc-${sem}')">
+              <strong>${sem} Semester</strong>
+              <div class="acc-stats">
+                <span class="pill">SGPA: ${r.sgpa.toFixed(2)}</span>
+                <span>${r.pct.toFixed(2)}%</span>
+                <span>${r.totalCredits} credits</span>
+                <span class="chevron">&#9662;</span>
+              </div>
+            </button>
+            <div class="accordion-body">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th class="text-center">Credits</th>
+                    <th class="text-center">Grade</th>
+                    <th class="text-center">Points</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+              <div class="acc-footer no-print">
+                <button class="btn btn-sm" onclick="window.print()">Grade Card (Print)</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Render CGPA Overview Rings
+      const circ = 2 * Math.PI * 66;
+      const cgpaOffset = circ - (Math.min(10, overall.cgpa) / 10) * circ;
+      const pctOffset = circ - (Math.min(100, overall.pct) / 100) * circ;
+      document.getElementById("cgpaRing").style.strokeDashoffset = cgpaOffset;
+      document.getElementById("pctRing").style.strokeDashoffset = pctOffset;
+      document.getElementById("cgpaRingVal").textContent = overall.cgpa.toFixed(2);
+      document.getElementById("pctRingVal").textContent = overall.pct.toFixed(2);
+      document.getElementById("totalCreditsVal").textContent = overall.totalCredits;
+      document.getElementById("totalBacklogsVal").textContent = overall.totalBacklogs;
+      document.getElementById("classAwardedVal").textContent = overall.cls;
+
+      document.getElementById("semesterOverviewList").innerHTML = overall.semKeys.map(sem => {
+        const r = calcSemester(state.semesters[sem]);
+        const badge = r.backlogs > 0 ? `<span class="pill pill-danger">${r.backlogs}</span>` : "";
+        return `
+          <div class="overview-row">
+            <strong>${sem} Sem</strong>
+            <div class="overview-right">
+              <span class="pill">SGPA: ${r.sgpa.toFixed(2)}</span>
+              <span>${r.pct.toFixed(2)}%</span>
+              ${badge}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function selectSem(sem) { state.activeSem = sem; saveState(); renderAll(); }
+    function toggleAccordion(id) { document.getElementById(id).classList.toggle("open"); }
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    // Navigation Tabs
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`view-${btn.dataset.view}`).classList.add("active");
+      });
+    });
+
+    // Entry Type Selection
+    document.querySelectorAll(".entry-card").forEach(card => {
+      card.addEventListener("click", () => {
+        state.entryType = card.dataset.entry;
+        const allowed = getAllowedSems();
+        if (!state.semesters[allowed[0]]) state.semesters[allowed[0]] = [];
+        if (!allowed.includes(state.activeSem)) state.activeSem = allowed[0];
+        saveState();
+        closeModal("entryModal");
+        renderAll();
+      });
+    });
+
+    document.getElementById("switchModeBtn").addEventListener("click", () => openModal("entryModal"));
+
+    // Add / Edit Subject
+    document.getElementById("addSubjectBtn").addEventListener("click", () => {
+      if (!state.activeSem) return;
+      editingSubjectIndex = null;
+      document.getElementById("subjectModalTitle").textContent = "Add Subject";
+      document.getElementById("subNameInput").value = "";
+      document.getElementById("subCreditsInput").value = "3.0";
+      document.getElementById("subGradeInput").value = "A";
+      document.getElementById("deleteSubjectBtn").style.display = "none";
+      openModal("subjectModal");
+    });
+
+    window.openEditSubject = function(idx) {
+      const s = state.semesters[state.activeSem][idx];
+      editingSubjectIndex = idx;
+      document.getElementById("subjectModalTitle").textContent = "Edit Subject";
+      document.getElementById("subNameInput").value = s.name;
+      document.getElementById("subCreditsInput").value = s.credits;
+      document.getElementById("subGradeInput").value = s.grade;
+      document.getElementById("deleteSubjectBtn").style.display = "inline-flex";
+      openModal("subjectModal");
+    };
+
+    document.getElementById("saveSubjectBtn").addEventListener("click", () => {
+      const name = document.getElementById("subNameInput").value.trim() || "Untitled Subject";
+      const credits = parseFloat(document.getElementById("subCreditsInput").value) || 0;
+      const grade = document.getElementById("subGradeInput").value;
+      if (editingSubjectIndex === null) {
+        state.semesters[state.activeSem].push({ name, credits, grade });
+      } else {
+        state.semesters[state.activeSem][editingSubjectIndex] = { name, credits, grade };
+      }
+      saveState();
+      closeModal("subjectModal");
+      renderAll();
+    });
+
+    document.getElementById("deleteSubjectBtn").addEventListener("click", () => {
+      if (editingSubjectIndex !== null) {
+        state.semesters[state.activeSem].splice(editingSubjectIndex, 1);
+        saveState();
+        closeModal("subjectModal");
+        renderAll();
+      }
+    });
+
+    // Add / Delete Semester
+    document.getElementById("addSemBtn").addEventListener("click", () => {
+      const allowed = getAllowedSems();
+      const missing = allowed.filter(s => !state.semesters[s]);
+      const sel = document.getElementById("newSemSelect");
+      if (missing.length === 0) {
+        alert("All semesters for your selected entry type are already added.");
+        return;
+      }
+      sel.innerHTML = missing.map(s => `<option value="${s}">${s} Semester</option>`).join("");
+      openModal("addSemModal");
+    });
+
+    document.getElementById("confirmAddSemBtn").addEventListener("click", () => {
+      const sem = document.getElementById("newSemSelect").value;
+      if (sem) {
+        state.semesters[sem] = [];
+        state.activeSem = sem;
+        saveState();
+        closeModal("addSemModal");
+        renderAll();
+      }
+    });
+
+    document.getElementById("deleteSemBtn").addEventListener("click", () => {
+      if (!state.activeSem) return;
+      if (confirm(`Delete ${state.activeSem} Semester and all its subjects?`)) {
+        delete state.semesters[state.activeSem];
+        saveState();
+        renderAll();
+      }
+    });
+
+    // Print CMM
+    document.getElementById("downloadCmmBtn").addEventListener("click", () => window.print());
+
+    // Upload Result Image
+    document.getElementById("uploadResultsBtn").addEventListener("click", () => openModal("uploadModal"));
+    document.getElementById("imageFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById("uploadPreviewImg").src = ev.target.result;
+        document.getElementById("uploadPreviewWrap").style.display = "block";
+        document.getElementById("applySampleParseBtn").style.display = "inline-flex";
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById("applySampleParseBtn").addEventListener("click", () => {
+      closeModal("uploadModal");
+      alert("Image attached! Review or add any extracted subjects using + Subject.");
+    });
+
+    // Init
+    if (!state.entryType) {
+      openModal("entryModal");
+    }
+    renderAll();
+  </script>
+</body>
+</html>
